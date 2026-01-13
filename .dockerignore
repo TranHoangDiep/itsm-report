@@ -1,0 +1,16 @@
+.git
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.db
+.sqlite
+.env
+venv
+instance
+logs
+tests
+.pytest_cache
+.vscode
+.idea
+*.log

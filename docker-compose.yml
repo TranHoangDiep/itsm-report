@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  itsm-reporting:
+    build: .
+    ports:
+      - "5001:5001"
+    env_file:
+      - .env
+    volumes:
+      - ./instance:/app/instance
+      - ./logs:/app/logs
+    restart: always
+
+# Note: This setup assumes your database (PostgreSQL) is external or 
+# you are using SQLite in the 'instance' volume.
+# To add a local PostgreSQL service, you can extend this file.

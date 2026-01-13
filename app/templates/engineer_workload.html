@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Engineer Workload Report - ITSM</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <style>
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            margin: 0 0 10px 0;
+        }
+
+        .header p {
+            margin: 0;
+            opacity: 0.9;
+        }
+
+        .engineer-selector {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .engineer-selector label {
+            font-weight: 600;
+            margin-right: 10px;
+        }
+
+        .engineer-selector select,
+        .engineer-selector button {
+            padding: 10px 20px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            font-size: 14px;
+        }
+
+        .engineer-selector button {
+            background: #667eea;
+            color: white;
+            border: none;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        .engineer-selector button:hover {
+            background: #5568d3;
+        }
+
+        .executive-summary {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .executive-summary h2 {
+            margin-top: 0;
+            color: #333;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .summary-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+        }
+
+        .summary-card .label {
+            font-size: 12px;
+            color: #6c757d;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .summary-card .value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .status-balanced {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-over {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-under {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .report-section {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .report-section h3 {
+            margin-top: 0;
+            color: #667eea;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 10px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .metric-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+        }
+
+        .metric-box h4 {
+            margin: 0 0 10px 0;
+            font-size: 14px;
+            color: #6c757d;
+        }
+
+        .metric-box .value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .data-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .data-table tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .recommendations {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 20px;
+            border-radius: 6px;
+        }
+
+        .recommendations h3 {
+            margin-top: 0;
+            color: #856404;
+        }
+
+        .recommendations ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        .recommendations li {
+            margin: 8px 0;
+            color: #856404;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+
+        .error-message {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+
+        .chart-container {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 6px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Engineer Workload Evaluation Report</h1>
+            <p>Comprehensive workload analysis for ITSM engineers - MSP Service Management</p>
+        </div>
+
+        <!-- Engineer Selector -->
+        <div class="engineer-selector">
+            <label for="engineerSelect">Select Engineer:</label>
+            <select id="engineerSelect">
+                <option value="">Loading engineers...</option>
+            </select>
+            <button onclick="generateReport()">Generate Report</button>
+            <button onclick="window.location.href='/manageengine'" style="background: #6c757d;">← Back to
+                Dashboard</button>
+        </div>
+
+        <!-- Loading/Error -->
+        <div id="loadingMessage" class="loading" style="display: none;">Generating workload report...</div>
+        <div id="errorMessage" class="error-message" style="display: none;"></div>
+
+        <!-- Executive Summary -->
+        <div id="executiveSummary" class="executive-summary" style="display: none;">
+            <h2>📋 Executive Summary</h2>
+            <div class="summary-grid" id="summaryGrid"></div>
+        </div>
+
+        <!-- Ticket Volume & Distribution -->
+        <div id="ticketVolumeSection" class="report-section" style="display: none;">
+            <h3>1️⃣ Ticket Volume & Distribution</h3>
+            <div id="ticketVolumeContent"></div>
+        </div>
+
+        <!-- Time & Effort -->
+        <div id="timeEffortSection" class="report-section" style="display: none;">
+            <h3>2️⃣ Time & Effort Analysis</h3>
+            <div id="timeEffortContent"></div>
+        </div>
+
+        <!-- Workload Intensity -->
+        <div id="workloadIntensitySection" class="report-section" style="display: none;">
+            <h3>3️⃣ Workload Intensity</h3>
+            <div id="workloadIntensityContent"></div>
+        </div>
+
+        <!-- SLA & Quality -->
+        <div id="slaQualitySection" class="report-section" style="display: none;">
+            <h3>4️⃣ SLA & Quality Indicators</h3>
+            <div id="slaQualityContent"></div>
+        </div>
+
+        <!-- Comparative Analysis -->
+        <div id="comparativeSection" class="report-section" style="display: none;">
+            <h3>5️⃣ Comparative & Capacity Assessment</h3>
+            <div id="comparativeContent"></div>
+        </div>
+
+        <!-- Recommendations -->
+        <div id="recommendationsSection" class="recommendations" style="display: none;">
+            <h3>💡 Recommendations</h3>
+            <ul id="recommendationsList"></ul>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api/workload';
+
+        // Load engineers list
+        async function loadEngineers() {
+            try {
+                const response = await fetch('/api/manageengine/requests/by-technician');
+                const data = await response.json();
+
+                const select = document.getElementById('engineerSelect');
+                select.innerHTML = '<option value="">-- Select Engineer --</option>';
+
+                data.technicians.forEach(tech => {
+                    const option = document.createElement('option');
+                    option.value = tech.technician_name;
+                    option.textContent = `${tech.technician_name} (${tech.total_tickets} tickets)`;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error loading engineers:', error);
+            }
+        }
+
+        // Generate report
+        async function generateReport() {
+            const engineerName = document.getElementById('engineerSelect').value;
+
+            if (!engineerName) {
+                alert('Please select an engineer');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loadingMessage').style.display = 'block';
+            document.getElementById('errorMessage').style.display = 'none';
+            hideAllSections();
+
+            try {
+                const response = await fetch(`${API_BASE}/engineer/${encodeURIComponent(engineerName)}`);
+                const report = await response.json();
+
+                if (response.status !== 200) {
+                    throw new Error(report.error || 'Failed to generate report');
+                }
+
+                // Hide loading
+                document.getElementById('loadingMessage').style.display = 'none';
+
+                // Render report
+                renderExecutiveSummary(report.executive_summary, report.engineer_name);
+                renderTicketVolume(report.ticket_volume);
+                renderTimeEffort(report.time_effort);
+                renderWorkloadIntensity(report.workload_intensity);
+                renderSLAQuality(report.sla_quality);
+                renderComparative(report.comparative_analysis);
+                renderRecommendations(report.recommendations);
+
+            } catch (error) {
+                document.getElementById('loadingMessage').style.display = 'none';
+                document.getElementById('errorMessage').textContent = `Error: ${error.message}`;
+                document.getElementById('errorMessage').style.display = 'block';
+            }
+        }
+
+        function hideAllSections() {
+            document.getElementById('executiveSummary').style.display = 'none';
+            document.getElementById('ticketVolumeSection').style.display = 'none';
+            document.getElementById('timeEffortSection').style.display = 'none';
+            document.getElementById('workloadIntensitySection').style.display = 'none';
+            document.getElementById('slaQualitySection').style.display = 'none';
+            document.getElementById('comparativeSection').style.display = 'none';
+            document.getElementById('recommendationsSection').style.display = 'none';
+        }
+
+        function renderExecutiveSummary(summary, engineerName) {
+            const grid = document.getElementById('summaryGrid');
+
+            const statusClass = summary.workload_status === 'Balanced' ? 'status-balanced' :
+                summary.workload_status === 'Over-utilized' ? 'status-over' : 'status-under';
+
+            grid.innerHTML = `
+                <div class="summary-card">
+                    <div class="label">Engineer</div>
+                    <div class="value">${engineerName}</div>
+                </div>
+                <div class="summary-card">
+                    <div class="label">Total Tickets</div>
+                    <div class="value">${summary.total_tickets}</div>
+                </div>
+                <div class="summary-card">
+                    <div class="label">Open Tickets</div>
+                    <div class="value" style="color: #ffc107;">${summary.open_tickets}</div>
+                </div>
+                <div class="summary-card">
+                    <div class="label">Closed Tickets</div>
+                    <div class="value" style="color: #28a745;">${summary.closed_tickets}</div>
+                </div>
+                <div class="summary-card">
+                    <div class="label">Overdue</div>
+                    <div class="value" style="color: #dc3545;">${summary.overdue_tickets}</div>
+                </div>
+                <div class="summary-card">
+                    <div class="label">Total Hours</div>
+                    <div class="value">${summary.total_hours}h</div>
+                </div>
+                <div class="summary-card">
+                    <div class="label">Avg Hours/Ticket</div>
+                    <div class="value">${summary.avg_hours_per_ticket}h</div>
+                </div>
+                <div class="summary-card">
+                    <div class="label">Resolution Rate</div>
+                    <div class="value">${summary.resolution_rate}%</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${summary.resolution_rate}%"></div>
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <div class="label">Workload Status</div>
+                    <div class="value" style="font-size: 16px;">
+                        <span class="status-badge ${statusClass}">${summary.workload_status}</span>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('executiveSummary').style.display = 'block';
+        }
+
+        function renderTicketVolume(volume) {
+            let html = `
+                <div class="metrics-grid">
+                    <div class="metric-box">
+                        <h4>Total Tickets</h4>
+                        <div class="value">${volume.total_tickets}</div>
+                    </div>
+                </div>
+
+                <h4 style="margin-top: 20px;">By Status</h4>
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Status</th><th>Count</th><th>Percentage</th></tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            for (const [status, count] of Object.entries(volume.by_status)) {
+                const percentage = ((count / volume.total_tickets) * 100).toFixed(1);
+                html += `
+                    <tr>
+                        <td>${status}</td>
+                        <td>${count}</td>
+                        <td>${percentage}%</td>
+                    </tr>
+                `;
+            }
+
+            html += `</tbody></table>`;
+
+            html += `<h4 style="margin-top: 20px;">By Priority</h4><table class="data-table"><thead><tr><th>Priority</th><th>Count</th></tr></thead><tbody>`;
+
+            for (const [priority, count] of Object.entries(volume.by_priority)) {
+                html += `<tr><td>${priority}</td><td>${count}</td></tr>`;
+            }
+
+            html += `</tbody></table>`;
+
+            document.getElementById('ticketVolumeContent').innerHTML = html;
+            document.getElementById('ticketVolumeSection').style.display = 'block';
+        }
+
+        function renderTimeEffort(timeEffort) {
+            const html = `
+                <div class="metrics-grid">
+                    <div class="metric-box">
+                        <h4>Average Handling Time</h4>
+                        <div class="value">${timeEffort.avg_handling_time_hours}h</div>
+                    </div>
+                    <div class="metric-box">
+                        <h4>Median Handling Time</h4>
+                        <div class="value">${timeEffort.median_handling_time_hours}h</div>
+                    </div>
+                    <div class="metric-box">
+                        <h4>Concurrent Open Tickets</h4>
+                        <div class="value">${timeEffort.concurrent_open_tickets}</div>
+                    </div>
+                </div>
+
+                <h4 style="margin-top: 20px;">Ticket Aging Distribution</h4>
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Age Range</th><th>Count</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>0-8 hours</td><td>${timeEffort.aging_distribution['0-8h']}</td></tr>
+                        <tr><td>8-24 hours</td><td>${timeEffort.aging_distribution['8-24h']}</td></tr>
+                        <tr><td>&gt;24 hours</td><td>${timeEffort.aging_distribution['>24h']}</td></tr>
+                    </tbody>
+                </table>
+            `;
+
+            document.getElementById('timeEffortContent').innerHTML = html;
+            document.getElementById('timeEffortSection').style.display = 'block';
+        }
+
+        function renderWorkloadIntensity(intensity) {
+            let html = `
+                <div class="metrics-grid">
+                    <div class="metric-box">
+                        <h4>Peak Day</h4>
+                        <div class="value">${intensity.peak_day}</div>
+                    </div>
+                    <div class="metric-box">
+                        <h4>Active Tickets</h4>
+                        <div class="value">${intensity.active_tickets}</div>
+                    </div>
+                    <div class="metric-box">
+                        <h4>Resolved Tickets</h4>
+                        <div class="value">${intensity.resolved_tickets}</div>
+                    </div>
+                    <div class="metric-box">
+                        <h4>Active/Resolved Ratio</h4>
+                        <div class="value">${intensity.active_vs_resolved_ratio}</div>
+                    </div>
+                </div>
+
+                <h4 style="margin-top: 20px;">Daily Distribution</h4>
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Day</th><th>Tickets</th></tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            for (const [day, count] of Object.entries(intensity.daily_distribution)) {
+                html += `<tr><td>${day}</td><td>${count}</td></tr>`;
+            }
+
+            html += `</tbody></table>`;
+
+            document.getElementById('workloadIntensityContent').innerHTML = html;
+            document.getElementById('workloadIntensitySection').style.display = 'block';
+        }
+
+        function renderSLAQuality(sla) {
+            const html = `
+                <div class="metrics-grid">
+                    <div class="metric-box">
+                        <h4>SLA Compliance Rate</h4>
+                        <div class="value" style="color: ${sla.sla_compliance_rate >= 90 ? '#28a745' : '#dc3545'};">
+                            ${sla.sla_compliance_rate}%
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${sla.sla_compliance_rate}%"></div>
+                        </div>
+                    </div>
+                    <div class="metric-box">
+                        <h4>SLA Breaches</h4>
+                        <div class="value" style="color: #dc3545;">${sla.sla_breaches}</div>
+                    </div>
+                    <div class="metric-box">
+                        <h4>On-Time Tickets</h4>
+                        <div class="value" style="color: #28a745;">${sla.on_time_tickets}</div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('slaQualityContent').innerHTML = html;
+            document.getElementById('slaQualitySection').style.display = 'block';
+        }
+
+        function renderComparative(comparative) {
+            const statusClass = comparative.utilization_status === 'Balanced' ? 'status-balanced' :
+                comparative.utilization_status === 'Over-utilized' ? 'status-over' : 'status-under';
+
+            const html = `
+                <div class="metrics-grid">
+                    <div class="metric-box">
+                        <h4>Engineer Tickets</h4>
+                        <div class="value">${comparative.engineer_tickets}</div>
+                    </div>
+                    <div class="metric-box">
+                        <h4>Team Average</h4>
+                        <div class="value">${comparative.team_avg_tickets}</div>
+                    </div>
+                    <div class="metric-box">
+                        <h4>Variance from Average</h4>
+                        <div class="value" style="color: ${comparative.variance_from_avg_percent > 0 ? '#dc3545' : '#28a745'};">
+                            ${comparative.variance_from_avg_percent > 0 ? '+' : ''}${comparative.variance_from_avg_percent}%
+                        </div>
+                    </div>
+                    <div class="metric-box">
+                        <h4>Percentile Rank</h4>
+                        <div class="value">${comparative.percentile_rank}%</div>
+                    </div>
+                    <div class="metric-box">
+                        <h4>Utilization Status</h4>
+                        <div class="value" style="font-size: 16px;">
+                            <span class="status-badge ${statusClass}">${comparative.utilization_status}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('comparativeContent').innerHTML = html;
+            document.getElementById('comparativeSection').style.display = 'block';
+        }
+
+        function renderRecommendations(recommendations) {
+            const list = document.getElementById('recommendationsList');
+            list.innerHTML = '';
+
+            recommendations.forEach(rec => {
+                const li = document.createElement('li');
+                li.textContent = rec;
+                list.appendChild(li);
+            });
+
+            document.getElementById('recommendationsSection').style.display = 'block';
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', loadEngineers);
+    </script>
+</body>
+
+</html>

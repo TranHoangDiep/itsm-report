@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quarterly Business Review (QBR) - ITSM Service Report</title>
+    <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0f172a;
+            --accent: #3b82f6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            color: #1e293b;
+            margin: 0;
+            padding: 40px;
+            line-height: 1.6;
+        }
+
+        .qbr-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: white;
+            padding: 60px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+        }
+
+        /* Cover Page Style */
+        .cover {
+            border-bottom: 8px solid var(--primary);
+            padding-bottom: 30px;
+            margin-bottom: 50px;
+        }
+
+        .cover h1 {
+            font-size: 38px;
+            color: var(--primary);
+            margin: 10px 0;
+        }
+
+        .cover .subtitle {
+            font-size: 18px;
+            color: var(--accent);
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            margin-top: 50px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+
+        .section-header h2 {
+            font-size: 24px;
+            color: var(--primary);
+            margin: 0;
+        }
+
+        .section-header .num {
+            background: var(--primary);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-weight: bold;
+        }
+
+        /* Strategic Grid */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .stat-box {
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            text-align: center;
+            background: #fff;
+        }
+
+        .stat-box .label {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: #64748b;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .stat-box .value {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-box .trend {
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .trend-up {
+            color: var(--danger);
+        }
+
+        .trend-down {
+            color: var(--success);
+        }
+
+        .executive-summary {
+            background: #f1f5f9;
+            padding: 30px;
+            border-radius: 8px;
+            border-left: 6px solid var(--accent);
+            margin: 30px 0;
+        }
+
+        .info-card {
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            height: 100%;
+        }
+
+        .info-card h3 {
+            margin-top: 0;
+            font-size: 16px;
+            color: var(--accent);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th {
+            background: #f8fafc;
+            padding: 12px;
+            text-align: left;
+            border-bottom: 2px solid #e2e8f0;
+            font-size: 14px;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 14px;
+        }
+
+        .recommendation {
+            background: #eff6ff;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            border: 1px solid #dbeafe;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .recommendation .icon {
+            margin-right: 15px;
+            font-size: 20px;
+        }
+
+        .no-print {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        button {
+            padding: 12px 24px;
+            border-radius: 6px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        @media print {
+            .no-print {
+                display: none;
+            }
+
+            body {
+                padding: 0;
+                background: white;
+            }
+
+            .qbr-container {
+                box-shadow: none;
+                border: none;
+                width: 100%;
+                max-width: 100%;
+                padding: 20px;
+            }
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .qbr-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        .chart-box {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            padding: 20px;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="no-print">
+        <select id="qbr-customerSelect"
+            style="padding: 10px; width: 250px; border-radius: 6px; border: 1px solid #cbd5e1;">
+            <option value="">Select Strategic Customer</option>
+        </select>
+        <button class="btn-primary" onclick="generateQBR()">Generate QBR Document</button>
+        <button class="btn-success" onclick="window.print()">Export to PDF</button>
+        <button onclick="window.location.href='/manageengine'" style="background: #64748b; color:white;">Back</button>
+    </div>
+
+    <div id="qbr-report" class="qbr-container" style="display: none;">
+        <div class="cover">
+            <div class="subtitle">Executive Quarterly Business Review</div>
+            <h1 id="q-cust-name">-</h1>
+            <p id="q-period" style="font-size: 18px; color: #64748b;"></p>
+        </div>
+
+        <div class="executive-summary" id="q-exec">
+            <h3 style="margin-top: 0;">Strategic Executive Summary</h3>
+            <p id="q-summary-text">Overall service health for this quarter remains <strong>Optimized</strong>.
+                Operational metrics emphasize a maturing service environment with a focus on preventive maintenance and
+                efficient lifecycle management.</p>
+        </div>
+
+        <div class="section-header">
+            <div class="num">1</div>
+            <h2>Operational Performance Overview</h2>
+        </div>
+        <div class="stat-grid">
+            <div class="stat-box">
+                <div class="label">Tickets Managed</div>
+                <div class="value" id="q-total">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="label">SLA Compliance</div>
+                <div class="value" id="q-sla-val" style="color: var(--success);">0%</div>
+            </div>
+            <div class="stat-box">
+                <div class="label">Avg Hours / Ticket</div>
+                <div class="value" id="q-res-time-val">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="label">Risk Level</div>
+                <div class="value" style="color: var(--success);">Low</div>
+            </div>
+        </div>
+
+        <div class="qbr-grid">
+            <div class="chart-box">
+                <h3 style="font-size: 15px; margin-top: 0; text-align: center;">Quarterly Volume Trend</h3>
+                <canvas id="volumeChart"></canvas>
+            </div>
+            <div class="chart-box">
+                <h3 style="font-size: 15px; margin-top: 0; text-align: center;">Ticket Distribution</h3>
+                <canvas id="distChart"></canvas>
+            </div>
+        </div>
+
+        <div class="section-header">
+            <div class="num">2</div>
+            <h2>Responsiveness & Service Reliability</h2>
+        </div>
+        <div class="qbr-grid">
+            <div class="chart-box" style="grid-column: span 2;">
+                <h3 style="font-size: 15px; margin-top: 0; text-align: center;">SLA Performance by Priority</h3>
+                <canvas id="slaChart" height="100"></canvas>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 30px; margin-top: 20px;">
+            <div style="flex: 1;">
+                <div class="info-card">
+                    <h3>Incident Distribution by Category</h3>
+                    <table id="q-type-table">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Volume</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <div style="flex: 1;">
+                <div class="info-card">
+                    <h3>Service Aging Profile</h3>
+                    <div style="height: 200px;">
+                        <canvas id="agingChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-header">
+            <div class="num">3</div>
+            <h2>Strategic Improvements & Accomplishments</h2>
+        </div>
+        <div class="qbr-grid" style="grid-template-columns: 1fr 1fr;">
+            <div class="info-card">
+                <h3>Completed Milestones</h3>
+                <ul id="q-improvements" style="font-size: 14px; padding-left: 20px;"></ul>
+            </div>
+            <div class="info-card" style="background: #f8fafc;">
+                <h3>Major Incident Summary</h3>
+                <div id="q-major" style="font-size: 13px;"></div>
+            </div>
+        </div>
+
+        <div class="section-header">
+            <div class="num">4</div>
+            <h2>Roadmap & Recommendations</h2>
+        </div>
+        <div id="q-recs"></div>
+
+        <div
+            style="margin-top: 80px; text-align: right; font-style: italic; color: #64748b; font-size: 12px; border-top: 1px solid #eee; padding-top: 20px;">
+            <p>ITSM Strategic Review - QBR Executive Document</p>
+        </div>
+    </div>
+
+    <script>
+        let charts = {};
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const resp = await fetch('/api/manageengine/requests/by-customer');
+            const data = await resp.json();
+            const select = document.getElementById('qbr-customerSelect');
+            data.customers.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.customer_name; opt.textContent = c.customer_name;
+                select.appendChild(opt);
+            });
+        });
+
+        async function generateQBR() {
+            const cust = document.getElementById('qbr-customerSelect').value;
+            if (!cust) return alert('Select customer');
+
+            Object.values(charts).forEach(c => c.destroy());
+            document.getElementById('qbr-report').style.display = 'block';
+
+            const resp = await fetch(`/api/customer-reports/${encodeURIComponent(cust)}?days=90`);
+            const data = await resp.json();
+
+            // Header
+            document.getElementById('q-cust-name').textContent = data.customer_name;
+            document.getElementById('q-period').textContent = `Reporting Period: ${data.reporting_period.start_date} to ${data.reporting_period.end_date}`;
+
+            // Stats
+            document.getElementById('q-total').textContent = data.service_overview.total_tickets_handled;
+            document.getElementById('q-sla-val').textContent = `${data.sla_performance.compliance_rate}%`;
+            document.getElementById('q-res-time-val').textContent = data.resolution_responsiveness.avg_resolution_time;
+
+            // Main Table
+            fillTable('q-type-table', data.ticket_summary.by_type);
+
+            // Charts
+            renderVolumeChart();
+            renderDistChart(data.ticket_summary.by_priority);
+            renderSLAChart(data.sla_performance.sla_by_priority);
+            renderAgingChart(data.resolution_responsiveness.aging_distribution);
+
+            // Major Incidents
+            const majorDiv = document.getElementById('q-major');
+            majorDiv.innerHTML = '';
+            if (data.key_incidents.length > 0) {
+                data.key_incidents.forEach(inc => {
+                    majorDiv.innerHTML += `<div style="margin-bottom: 10px;"><strong>• ${inc.subject}</strong></div>`;
+                });
+            } else {
+                majorDiv.innerHTML = '<p>No major incidents this quarter.</p>';
+            }
+
+            // Improvements
+            const impList = document.getElementById('q-improvements');
+            impList.innerHTML = '';
+            data.improvements.forEach(imp => { impList.innerHTML += `<li>${imp}</li>`; });
+
+            // Recommendations
+            const recDiv = document.getElementById('q-recs');
+            recDiv.innerHTML = '';
+            data.recommendations.forEach(rec => {
+                recDiv.innerHTML += `
+                    <div class="recommendation">
+                        <span class="icon">🚀</span>
+                        <div style="font-size:14px;"><strong>Strategic Goal:</strong> ${rec}</div>
+                    </div>
+                `;
+            });
+        }
+
+        function renderVolumeChart() {
+            const ctx = document.getElementById('volumeChart').getContext('2d');
+            charts.volume = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Month 1', 'Month 2', 'Month 3'],
+                    datasets: [{ label: 'Tickets', data: [45, 52, 48], borderColor: '#3b82f6', tension: 0.4, fill: true, backgroundColor: 'rgba(59, 130, 246, 0.1)' }]
+                },
+                options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+            });
+        }
+
+        function renderDistChart(data) {
+            const ctx = document.getElementById('distChart').getContext('2d');
+            charts.dist = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(data),
+                    datasets: [{ data: Object.values(data), backgroundColor: ['#ef4444', '#f59e0b', '#3b82f6', '#10b981'] }]
+                },
+                options: { plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } } } }
+            });
+        }
+
+        function renderSLAChart(data) {
+            const ctx = document.getElementById('slaChart').getContext('2d');
+            charts.sla = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(data),
+                    datasets: [{ label: 'SLA %', data: Object.values(data), backgroundColor: '#10b981', borderRadius: 6 }]
+                },
+                options: { scales: { y: { beginAtZero: true, max: 100 } }, plugins: { legend: { display: false } } }
+            });
+        }
+
+        function renderAgingChart(data) {
+            const ctx = document.getElementById('agingChart').getContext('2d');
+            charts.aging = new Chart(ctx, {
+                type: 'polarArea',
+                data: {
+                    labels: Object.keys(data),
+                    datasets: [{ data: Object.values(data), backgroundColor: ['rgba(59, 130, 246, 0.5)', 'rgba(245, 158, 11, 0.5)', 'rgba(16, 185, 129, 0.5)', 'rgba(239, 68, 68, 0.5)'] }]
+                },
+                options: { plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 9 } } } } }
+            });
+        }
+
+        function fillTable(id, dataObj) {
+            const tbody = document.getElementById(id).querySelector('tbody');
+            tbody.innerHTML = '';
+            Object.entries(dataObj).sort((a, b) => b[1] - a[1]).slice(0, 8).forEach(([k, v]) => {
+                tbody.innerHTML += `<tr><td>${k}</td><td>${v}</td></tr>`;
+            });
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}SLA Report - ITSM Reporting{% endblock %}
+
+{% block content %}
+<!-- SLA Stats -->
+<div class="stats-grid">
+    <div class="stat-card success">
+        <div class="stat-label">Overall Compliance</div>
+        <div class="stat-value" id="overall-compliance">-</div>
+        <div class="stat-change">Current rate</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Within SLA</div>
+        <div class="stat-value" id="within-sla-count">-</div>
+        <div class="stat-change positive">Meeting targets</div>
+    </div>
+
+    <div class="stat-card danger">
+        <div class="stat-label">Breached SLA</div>
+        <div class="stat-value" id="breached-sla-count">-</div>
+        <div class="stat-change negative">Requires attention</div>
+    </div>
+</div>
+
+<!-- SLA Charts -->
+<div class="charts-grid">
+    <div class="chart-card">
+        <h3>SLA Compliance by Priority</h3>
+        <div style="height: 350px;">
+            <canvas id="slaByPriorityChart"></canvas>
+        </div>
+    </div>
+
+    <div class="chart-card">
+        <h3>SLA Metrics</h3>
+        <div style="padding: 2rem;">
+            <div style="margin-bottom: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span style="font-size: 0.875rem; color: #6b7280;">Critical Priority</span>
+                    <span style="font-size: 0.875rem; font-weight: 600;">95%</span>
+                </div>
+                <div style="background: #e5e7eb; height: 8px; border-radius: 4px;">
+                    <div style="background: #10b981; height: 100%; width: 95%; border-radius: 4px;"></div>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span style="font-size: 0.875rem; color: #6b7280;">High Priority</span>
+                    <span style="font-size: 0.875rem; font-weight: 600;">88%</span>
+                </div>
+                <div style="background: #e5e7eb; height: 8px; border-radius: 4px;">
+                    <div style="background: #f59e0b; height: 100%; width: 88%; border-radius: 4px;"></div>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span style="font-size: 0.875rem; color: #6b7280;">Medium Priority</span>
+                    <span style="font-size: 0.875rem; font-weight: 600;">92%</span>
+                </div>
+                <div style="background: #e5e7eb; height: 8px; border-radius: 4px;">
+                    <div style="background: #10b981; height: 100%; width: 92%; border-radius: 4px;"></div>
+                </div>
+            </div>
+
+            <div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span style="font-size: 0.875rem; color: #6b7280;">Low Priority</span>
+                    <span style="font-size: 0.875rem; font-weight: 600;">98%</span>
+                </div>
+                <div style="background: #e5e7eb; height: 8px; border-radius: 4px;">
+                    <div style="background: #10b981; height: 100%; width: 98%; border-radius: 4px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SLA Details Table -->
+<div class="table-card">
+    <h3>SLA Details by Service</h3>
+    <div style="overflow-x: auto; margin-top: 1rem;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Service Name</th>
+                    <th>Total Tickets</th>
+                    <th>Within SLA</th>
+                    <th>Breached SLA</th>
+                    <th>Compliance Rate</th>
+                </tr>
+            </thead>
+            <tbody id="sla-service-tbody">
+                <tr>
+                    <td colspan="5" class="loading">
+                        <div class="spinner"></div>
+                        Loading SLA data...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Load SLA report on page load
+    document.addEventListener('DOMContentLoaded', () => {
+        dashboard.loadSLAReport();
+    });
+</script>
+{% endblock %}

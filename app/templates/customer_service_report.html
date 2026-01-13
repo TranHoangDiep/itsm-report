@@ -1,0 +1,275 @@
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    .chart-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 30px;
+        margin: 30px 0;
+    }
+
+    .chart-box {
+        background: white;
+        border: 1px solid #e5e7eb;
+        padding: 20px;
+        border-radius: 8px;
+    }
+
+    .chart-box h3 {
+        margin-top: 0;
+        font-size: 16px;
+        color: var(--primary);
+        text-align: center;
+        margin-bottom: 20px;
+    }
+</style>
+</head>
+
+<body>
+
+    <div class="no-print">
+        <select id="customerSelect" style="padding: 10px; border-radius: 6px; width: 250px;">
+            <option value="">Select Customer</option>
+        </select>
+        <button onclick="loadReport()">Generate Service Report</button>
+        <button onclick="window.print()" style="background: var(--success);">Print PDF</button>
+        <button onclick="window.location.href='/manageengine'" style="background: #6c757d;">Back</button>
+    </div>
+
+    <div id="loading" class="loading" style="display: none;">Assembling service data and generating insights...</div>
+
+    <div id="reportContent" class="report-paper" style="display: none;">
+        <div class="report-header">
+            <div class="brand">
+                <p style="margin: 0; color: var(--text-light); font-weight: 600;">Managed Services Operations</p>
+                <h1>Monthly Service Performance</h1>
+            </div>
+            <div class="report-meta">
+                <p><strong>Customer:</strong> <span id="r-cust"></span></p>
+                <p><strong>Period:</strong> <span id="r-period"></span></p>
+            </div>
+        </div>
+
+        <div class="executive-summary">
+            <h2>Executive Summary</h2>
+            <p id="r-exec-summary">This report presents a comprehensive overview of your IT service health.
+                Performance metrics indicate a <strong id="r-trend-status">Stable</strong> environment with core systems
+                maintaining high availability and request fulfillment cycles within agreed parameters.</p>
+        </div>
+
+        <h2>1. High-Level Performance</h2>
+        <div class="grid">
+            <div class="stat-card">
+                <div class="label">Tickets Handled</div>
+                <div id="r-total" class="value">0</div>
+            </div>
+            <div class="stat-card compliance">
+                <div class="label">SLA Compliance</div>
+                <div id="r-sla" class="value">0%</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Avg Resolution</div>
+                <div id="r-res-time" class="value" style="font-size: 20px;">-</div>
+            </div>
+        </div>
+
+        <div class="chart-grid">
+            <div class="chart-box">
+                <h3>Ticket Distribution by Priority</h3>
+                <canvas id="priorityChart"></canvas>
+            </div>
+            <div class="chart-box">
+                <h3>SLA Compliance by Priority</h3>
+                <canvas id="slaPriorityChart"></canvas>
+            </div>
+        </div>
+
+        <h2>2. Responsiveness & Reliability</h2>
+        <div class="chart-grid">
+            <div class="chart-box" style="grid-column: span 2;">
+                <h3>Ticket Aging Profile (Business Hours)</h3>
+                <div style="height: 250px;">
+                    <canvas id="agingChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 40px; margin-top: 20px;">
+            <div style="flex: 1;">
+                <h3>Ticket Volume by Status</h3>
+                <table id="r-status-table">
+                    <thead>
+                        <tr>
+                            <th>Status</th>
+                            <th>Count</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <div style="flex: 1;">
+                <h3>Ticket Volume by Category</h3>
+                <table id="r-type-table">
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th>Count</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div style="page-break-before: always;"></div>
+
+        <h2>3. Key Operational Highlights</h2>
+        <div id="r-highlights"></div>
+
+        <h2>4. Recommendations & Roadmap</h2>
+        <div id="r-recommendations"></div>
+
+        <div
+            style="margin-top: 60px; border-top: 1px solid #eee; padding-top: 20px; font-size: 11px; color: var(--text-light); text-align: center;">
+            <p>Confidential - Prepared for Customer Service Review. Generated by ITSM Analytical Engine.</p>
+        </div>
+    </div>
+
+    <script>
+        let charts = {};
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const resp = await fetch('/api/manageengine/requests/by-customer');
+            const data = await resp.json();
+            const select = document.getElementById('customerSelect');
+            data.customers.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.customer_name;
+                opt.textContent = c.customer_name;
+                select.appendChild(opt);
+            });
+        });
+
+        async function loadReport() {
+            const cust = document.getElementById('customerSelect').value;
+            if (!cust) return alert('Select customer');
+
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('reportContent').style.display = 'none';
+
+            // Clear previous charts
+            Object.values(charts).forEach(c => c.destroy());
+
+            try {
+                const resp = await fetch(`/api/customer-reports/${encodeURIComponent(cust)}?days=30`);
+                const data = await resp.json();
+
+                document.getElementById('r-cust').textContent = data.customer_name;
+                document.getElementById('r-period').textContent = `${data.reporting_period.start_date} to ${data.reporting_period.end_date}`;
+                document.getElementById('r-total').textContent = data.service_overview.total_tickets_handled;
+                document.getElementById('r-sla').textContent = `${data.sla_performance.compliance_rate}%`;
+                document.getElementById('r-res-time').textContent = data.resolution_responsiveness.avg_resolution_time;
+
+                // Tables
+                fillTable('r-status-table', data.ticket_summary.by_status);
+                fillTable('r-type-table', data.ticket_summary.by_type);
+
+                // Charts
+                renderPriorityChart(data.ticket_summary.by_priority);
+                renderSLAPriorityChart(data.sla_performance.sla_by_priority);
+                renderAgingChart(data.resolution_responsiveness.aging_distribution);
+
+                // Highlights & Recs
+                const highDiv = document.getElementById('r-highlights');
+                highDiv.innerHTML = '';
+                data.key_incidents.forEach(inc => {
+                    highDiv.innerHTML += `
+                        <div class="highlight-box">
+                            <strong>${inc.subject}</strong>
+                            <p style="margin: 5px 0 0 0; font-size: 14px; color: var(--text-light);">Action: ${inc.action_taken}</p>
+                        </div>
+                    `;
+                });
+
+                const recDiv = document.getElementById('r-recommendations');
+                recDiv.innerHTML = '';
+                data.recommendations.forEach(rec => {
+                    recDiv.innerHTML += `<div class="recommendation-item"><span class="icon">✓</span><span>${rec}</span></div>`;
+                });
+
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('reportContent').style.display = 'block';
+
+            } catch (err) {
+                alert(err.message);
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        function fillTable(id, dataObj) {
+            const tbody = document.getElementById(id).querySelector('tbody');
+            tbody.innerHTML = '';
+            Object.entries(dataObj).sort((a, b) => b[1] - a[1]).slice(0, 10).forEach(([k, v]) => {
+                tbody.innerHTML += `<tr><td>${k}</td><td>${v}</td></tr>`;
+            });
+        }
+
+        function renderPriorityChart(data) {
+            const ctx = document.getElementById('priorityChart').getContext('2d');
+            charts.priority = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(data),
+                    datasets: [{
+                        data: Object.values(data),
+                        backgroundColor: ['#ef4444', '#f59e0b', '#3b82f6', '#10b981']
+                    }]
+                },
+                options: { plugins: { legend: { position: 'bottom' } } }
+            });
+        }
+
+        function renderSLAPriorityChart(data) {
+            const ctx = document.getElementById('slaPriorityChart').getContext('2d');
+            charts.sla = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(data),
+                    datasets: [{
+                        label: 'SLA %',
+                        data: Object.values(data),
+                        backgroundColor: '#3b82f6'
+                    }]
+                },
+                options: {
+                    scales: { y: { beginAtZero: true, max: 100 } },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        function renderAgingChart(data) {
+            const ctx = document.getElementById('agingChart').getContext('2d');
+            charts.aging = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: Object.keys(data),
+                    datasets: [{
+                        label: 'Ticket Count',
+                        data: Object.values(data),
+                        borderColor: '#2563eb',
+                        fill: true,
+                        backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

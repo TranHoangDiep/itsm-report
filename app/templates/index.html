@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - ITSM Reporting{% endblock %}
+
+{% block content %}
+<!-- System Overview Cards -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">👥 Total Customers</div>
+        <div class="stat-value" id="total-customers">-</div>
+        <div class="stat-change"><span id="active-customers">-</span> active</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">👨‍💼 Total Engineers</div>
+        <div class="stat-value" id="total-engineers">-</div>
+        <div class="stat-change">Assigned staff</div>
+    </div>
+
+    <div class="stat-card warning">
+        <div class="stat-label">📋 Total Tickets</div>
+        <div class="stat-value" id="total-tickets">-</div>
+        <div class="stat-change"><span id="open-tickets">-</span> open</div>
+    </div>
+
+    <div class="stat-card success">
+        <div class="stat-label">✅ Closed Tickets</div>
+        <div class="stat-value" id="closed-tickets">-</div>
+        <div class="stat-change">Resolved</div>
+    </div>
+</div>
+
+<!-- Customer Statistics -->
+<div class="table-card">
+    <div class="table-header">
+        <h3>📊 Customer Overview</h3>
+    </div>
+
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Customer</th>
+                    <th>Total</th>
+                    <th>Open</th>
+                    <th>In Progress</th>
+                    <th>Pending</th>
+                    <th>Resolved</th>
+                    <th>Closed</th>
+                </tr>
+            </thead>
+            <tbody id="customer-tbody">
+                <tr>
+                    <td colspan="7" class="loading">
+                        <div class="spinner"></div>
+                        Loading customer statistics...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Engineer Statistics -->
+<div class="table-card">
+    <div class="table-header">
+        <h3>👨‍💼 Engineer Overview</h3>
+    </div>
+
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Engineer</th>
+                    <th>Total</th>
+                    <th>Open</th>
+                    <th>In Progress</th>
+                    <th>Pending</th>
+                    <th>Resolved</th>
+                    <th>Closed</th>
+                </tr>
+            </thead>
+            <tbody id="engineer-tbody">
+                <tr>
+                    <td colspan="7" class="loading">
+                        <div class="spinner"></div>
+                        Loading engineer statistics...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Charts -->
+<div class="charts-grid">
+    <div class="chart-card">
+        <h3>📈 Top 10 Customers by Ticket Count</h3>
+        <div style="height: 300px;">
+            <canvas id="customerChart"></canvas>
+        </div>
+    </div>
+
+    <div class="chart-card">
+        <h3>👥 Top 10 Engineers by Workload</h3>
+        <div style="height: 300px;">
+            <canvas id="engineerChart"></canvas>
+        </div>
+    </div>
+
+    <div class="chart-card">
+        <h3>📊 Tickets by Status</h3>
+        <div style="height: 300px;">
+            <canvas id="statusChart"></canvas>
+        </div>
+    </div>
+
+    <div class="chart-card">
+        <h3>⚠️ Tickets by Priority</h3>
+        <div style="height: 300px;">
+            <canvas id="priorityChart"></canvas>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Load dashboard data on page load
+    document.addEventListener('DOMContentLoaded', async () => {
+        await dashboard.loadOverview();
+    });
+</script>
+{% endblock %}

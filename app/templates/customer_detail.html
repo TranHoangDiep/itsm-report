@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Detail - ITSM Reporting</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <style>
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .customer-info {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .customer-info h1 {
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            margin: 0 0 10px 0;
+            font-size: 14px;
+            color: #6c757d;
+            text-transform: uppercase;
+        }
+
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #007bff;
+        }
+
+        .section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .section h2 {
+            margin-top: 0;
+            color: #333;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .data-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .data-table tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-open {
+            background-color: #ffc107;
+            color: #000;
+        }
+
+        .badge-closed {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .badge-progress {
+            background-color: #17a2b8;
+            color: white;
+        }
+
+        .badge-high {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .badge-medium {
+            background-color: #ffc107;
+            color: #000;
+        }
+
+        .badge-low {
+            background-color: #17a2b8;
+            color: white;
+        }
+
+        .back-btn {
+            padding: 10px 20px;
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .back-btn:hover {
+            background-color: #5a6268;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+
+        .error-message {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+
+        .tech-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #007bff;
+        }
+
+        .tech-card h4 {
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+
+        .tech-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .tech-stat {
+            background: white;
+            padding: 10px;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .tech-stat .label {
+            font-size: 12px;
+            color: #6c757d;
+        }
+
+        .tech-stat .value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #007bff;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Customer Detail View</h1>
+            <a href="/manageengine" class="back-btn">← Back to Dashboard</a>
+        </div>
+
+        <!-- Customer Info -->
+        <div class="customer-info">
+            <h1 id="customerName">Loading...</h1>
+            <p id="customerSummary">Loading customer information...</p>
+        </div>
+
+        <!-- Summary Stats -->
+        <div id="statsSection" class="stats-grid" style="display: none;">
+            <div class="stat-card">
+                <h3>Total Tickets</h3>
+                <div class="value" id="totalTickets">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Open</h3>
+                <div class="value" style="color: #ffc107;" id="openTickets">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Closed</h3>
+                <div class="value" style="color: #28a745;" id="closedTickets">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>In Progress</h3>
+                <div class="value" style="color: #17a2b8;" id="progressTickets">-</div>
+            </div>
+        </div>
+
+        <!-- Technicians Section -->
+        <div id="techniciansSection" class="section" style="display: none;">
+            <h2>👨‍💼 Technicians Handling This Customer</h2>
+            <div id="techniciansContent"></div>
+        </div>
+
+        <!-- Tickets Section -->
+        <div id="ticketsSection" class="section" style="display: none;">
+            <h2>🎫 All Tickets</h2>
+            <div id="ticketsContent"></div>
+        </div>
+
+        <!-- Loading/Error -->
+        <div id="loadingMessage" class="loading">Loading customer data...</div>
+        <div id="errorMessage" class="error-message" style="display: none;"></div>
+    </div>
+
+    <script>
+        // Get customer name from URL parameter
+        const urlParams = new URLSearchParams(window.location.search);
+        const customerName = urlParams.get('customer') || 'CMC TS';
+
+        async function loadCustomerDetail() {
+            try {
+                const response = await fetch(`/api/customer-detail/${encodeURIComponent(customerName)}`);
+                const data = await response.json();
+
+                if (response.status === 404) {
+                    document.getElementById('loadingMessage').style.display = 'none';
+                    document.getElementById('errorMessage').textContent = data.message || 'Customer not found';
+                    document.getElementById('errorMessage').style.display = 'block';
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to load data');
+                }
+
+                // Update customer info
+                document.getElementById('customerName').textContent = data.customer_name;
+                document.getElementById('customerSummary').textContent =
+                    `Total ${data.total_tickets} tickets | ${Object.keys(data.technicians).length} technicians assigned`;
+
+                // Update stats
+                document.getElementById('totalTickets').textContent = data.total_tickets;
+
+                const statusBreakdown = data.status_breakdown;
+                let openCount = 0, closedCount = 0, progressCount = 0;
+
+                for (const [status, info] of Object.entries(statusBreakdown)) {
+                    const statusLower = status.toLowerCase();
+                    if (statusLower.includes('open') || statusLower.includes('new')) {
+                        openCount += info.count;
+                    } else if (statusLower.includes('closed') || statusLower.includes('resolved')) {
+                        closedCount += info.count;
+                    } else if (statusLower.includes('progress') || statusLower.includes('pending')) {
+                        progressCount += info.count;
+                    }
+                }
+
+                document.getElementById('openTickets').textContent = openCount;
+                document.getElementById('closedTickets').textContent = closedCount;
+                document.getElementById('progressTickets').textContent = progressCount;
+
+                // Show stats
+                document.getElementById('statsSection').style.display = 'grid';
+
+                // Render technicians
+                renderTechnicians(data.technicians);
+
+                // Render tickets
+                renderTickets(data.tickets);
+
+                // Hide loading
+                document.getElementById('loadingMessage').style.display = 'none';
+
+            } catch (error) {
+                document.getElementById('loadingMessage').style.display = 'none';
+                document.getElementById('errorMessage').textContent = `Error: ${error.message}`;
+                document.getElementById('errorMessage').style.display = 'block';
+            }
+        }
+
+        function renderTechnicians(technicians) {
+            const content = document.getElementById('techniciansContent');
+
+            let html = '';
+            technicians.forEach(tech => {
+                html += `
+                    <div class="tech-card">
+                        <h4>👤 ${tech.technician_name}</h4>
+                        <div class="tech-stats">
+                            <div class="tech-stat">
+                                <div class="label">For This Customer</div>
+                                <div class="value">${tech.tickets_for_this_customer}</div>
+                            </div>
+                            <div class="tech-stat">
+                                <div class="label">Total (All Customers)</div>
+                                <div class="value">${tech.total_tickets_all_customers || '-'}</div>
+                            </div>
+                            <div class="tech-stat">
+                                <div class="label">Open</div>
+                                <div class="value" style="color: #ffc107;">${tech.open_tickets || '-'}</div>
+                            </div>
+                            <div class="tech-stat">
+                                <div class="label">Closed</div>
+                                <div class="value" style="color: #28a745;">${tech.closed_tickets || '-'}</div>
+                            </div>
+                            <div class="tech-stat">
+                                <div class="label">Overdue</div>
+                                <div class="value" style="color: #dc3545;">${tech.overdue_tickets || '-'}</div>
+                            </div>
+                        </div>
+                        <p style="margin-top: 10px; font-size: 12px; color: #6c757d;">
+                            Ticket IDs: ${tech.ticket_ids.join(', ')}
+                        </p>
+                    </div>
+                `;
+            });
+
+            content.innerHTML = html;
+            document.getElementById('techniciansSection').style.display = 'block';
+        }
+
+        function renderTickets(tickets) {
+            const content = document.getElementById('ticketsContent');
+
+            let html = `
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Subject</th>
+                            <th>Technician</th>
+                            <th>Status</th>
+                            <th>Priority</th>
+                            <th>Created</th>
+                            <th>Overdue</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            tickets.forEach(ticket => {
+                const statusBadge = getStatusBadge(ticket.status);
+                const priorityBadge = getPriorityBadge(ticket.priority);
+                const overdueBadge = ticket.is_overdue ?
+                    '<span class="badge badge-high">YES</span>' :
+                    '<span class="badge" style="background: #e9ecef; color: #6c757d;">NO</span>';
+
+                html += `
+                    <tr>
+                        <td>${ticket.request_id}</td>
+                        <td>${ticket.subject || 'N/A'}</td>
+                        <td>${ticket.technician || 'Unassigned'}</td>
+                        <td>${statusBadge}</td>
+                        <td>${priorityBadge}</td>
+                        <td>${ticket.created_time || 'N/A'}</td>
+                        <td>${overdueBadge}</td>
+                    </tr>
+                `;
+            });
+
+            html += '</tbody></table>';
+            content.innerHTML = html;
+            document.getElementById('ticketsSection').style.display = 'block';
+        }
+
+        function getStatusBadge(status) {
+            if (!status) return '<span class="badge">N/A</span>';
+
+            const statusLower = status.toLowerCase();
+            if (statusLower.includes('open') || statusLower.includes('new')) {
+                return `<span class="badge badge-open">${status}</span>`;
+            } else if (statusLower.includes('closed') || statusLower.includes('resolved')) {
+                return `<span class="badge badge-closed">${status}</span>`;
+            } else if (statusLower.includes('progress') || statusLower.includes('pending')) {
+                return `<span class="badge badge-progress">${status}</span>`;
+            }
+            return `<span class="badge">${status}</span>`;
+        }
+
+        function getPriorityBadge(priority) {
+            if (!priority) return '<span class="badge">N/A</span>';
+
+            const priorityLower = priority.toLowerCase();
+            if (priorityLower.includes('high') || priorityLower.includes('critical') || priorityLower.includes('urgent')) {
+                return `<span class="badge badge-high">${priority}</span>`;
+            } else if (priorityLower.includes('medium') || priorityLower.includes('normal')) {
+                return `<span class="badge badge-medium">${priority}</span>`;
+            } else if (priorityLower.includes('low')) {
+                return `<span class="badge badge-low">${priority}</span>`;
+            }
+            return `<span class="badge">${priority}</span>`;
+        }
+
+        // Load data on page load
+        document.addEventListener('DOMContentLoaded', loadCustomerDetail);
+    </script>
+</body>
+
+</html>
